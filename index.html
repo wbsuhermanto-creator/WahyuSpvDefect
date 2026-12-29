@@ -341,7 +341,7 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbyIHY0W0h1sjARk_dbfqZ-Bmi7xsAxwTeX7eq7Kx6RCtUR35WEw86jAmqI25hTY4YN_/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbyDsKMAOqBLuPb7Hhqm-ZzFDaJb26RTNOXPI2I4lv9To3DCQHnQUdrGLoCut5yVcEke/exec";
   let allNotes = [];
   let session = { pin: '', role: 'viewer', name: '' };
 
@@ -349,7 +349,7 @@
     document.getElementById('statusMsg').innerText = text || '';
   }
 
-  function fileToThumbnail(file, maxWidth = 420, quality = 0.55) {
+  function fileToThumbnail(file, maxWidth = 480, quality = 0.5) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -513,8 +513,8 @@
     if (!beforeSrc && !afterSrc) return '';
     return `
       <div class="thumbs-row">
-        ${beforeSrc ? `<div class="thumb-box"><small>Before</small><img src="${beforeSrc}" alt="Before" onclick="window.open(this.src)"></div>` : ''}
-        ${afterSrc ? `<div class="thumb-box"><small>After</small><img src="${afterSrc}" alt="After" onclick="window.open(this.src)"></div>` : ''}
+        ${beforeSrc ? `<div class="thumb-box"><small>Before</small><img src="${beforeSrc}" alt="Before" loading="lazy" onclick="window.open(this.src)"></div>` : ''}
+        ${afterSrc ? `<div class="thumb-box"><small>After</small><img src="${afterSrc}" alt="After" loading="lazy" onclick="window.open(this.src)"></div>` : ''}
       </div>
     `;
   }
@@ -597,7 +597,7 @@
         ['afterFile', 'afterPreview', 'afterData']
       ]);
       toggleForm();
-      setStatusMsg('Catatan tersimpan ke Spreadsheet.');
+      setStatusMsg('Catatan & foto tersimpan.');
       fetchNotes();
     } else {
       setStatusMsg('Gagal simpan: ' + (out.message || 'Error'));
@@ -668,7 +668,7 @@
     btn.innerText = 'Simpan Perubahan'; btn.disabled = false;
     closeModal('editModal');
     if (out.status === 'success') {
-      setStatusMsg('Progress & tracking diperbarui.');
+      setStatusMsg('Progress, foto & tracking diperbarui.');
       fetchNotes();
     } else {
       setStatusMsg('Gagal update: ' + (out.message || 'Error'));
