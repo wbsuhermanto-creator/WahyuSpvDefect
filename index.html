@@ -58,6 +58,7 @@
       background: rgba(7, 11, 20, 0.92); border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 10px; padding: 10px 12px; color: var(--text); font-family: inherit; font-size: 0.88rem;
     }
+    .thumb-preview { display: none; width: 110px; height: 74px; object-fit: cover; border-radius: 8px; margin-top: 6px; border: 1px solid var(--border); }
     .search-panel {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
       margin-bottom: 18px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px;
@@ -87,13 +88,17 @@
     .step-bar.active-green { background: var(--emerald); }
     .note-body p { font-size: 0.88rem; line-height: 1.45; margin-bottom: 8px; }
     .note-update { background: rgba(15, 23, 42, 0.95); border-left: 3px solid var(--cyan); padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; color: #cbd5e1; }
+    .thumbs-row { display: flex; gap: 8px; margin-top: 10px; }
+    .thumb-box { flex: 1; }
+    .thumb-box small { display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 3px; }
+    .thumb-box img { width: 100%; height: 74px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.25); }
     .note-foot { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.15); display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted); }
     .card-btns { display: flex; gap: 5px; }
     .btn-sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 7px; background: rgba(255,255,255,0.07); color: var(--text); }
     .btn-track { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
     .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none; place-items: center; padding: 16px; z-index: 50; }
     .modal.active { display: grid; }
-    .modal-box { background: #0f172a; border: 1px solid var(--cyan); border-radius: 16px; padding: 22px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; }
+    .modal-box { background: #0f172a; border: 1px solid var(--cyan); border-radius: 16px; padding: 22px; width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto; }
     .timeline { position: relative; padding-left: 20px; margin: 14px 0; border-left: 2px solid rgba(56, 189, 248, 0.4); }
     .tl-item { position: relative; margin-bottom: 12px; padding: 10px 12px; background: rgba(7, 11, 20, 0.85); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px; font-size: 0.83rem; }
     .tl-time { font-family: 'Orbitron', sans-serif; font-size: 0.72rem; color: var(--cyan); margin-bottom: 3px; }
@@ -106,13 +111,24 @@
 </head>
 <body>
 
+<datalist id="listRuangan">
+  <option value="MBR (Master Bedroom)">
+  <option value="Bedroom 2">
+  <option value="Living Room">
+  <option value="Kitchen / Pantry">
+  <option value="Bathroom / Toilet">
+  <option value="Balkon / Outdoor">
+  <option value="Corridor / Lobby">
+  <option value="Ruang Panel / Shaft">
+</datalist>
+
 <div class="modal active" id="loginModal">
   <div class="modal-box">
     <h3 style="font-family:'Orbitron',sans-serif; color:var(--cyan); margin-bottom:8px;">LOGIN ACCESS</h3>
     <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Masukkan PIN sesuai peran (Admin, Editor, atau Viewer).</p>
     <div class="field" style="margin-bottom:14px;">
       <label>PIN Akses</label>
-      <input type="password" id="pinInput" placeholder="Contoh: aaaa / bbbb / 2222" onkeydown="if(event.key==='Enter') doLogin()" />
+      <input type="password" id="pinInput" placeholder="Contoh: 0000 / 1111 / 2222" onkeydown="if(event.key==='Enter') doLogin()" />
     </div>
     <div id="loginError" class="status-msg"></div>
     <div style="display:flex; justify-content:flex-end; gap:10px;">
@@ -164,16 +180,6 @@
         <div class="field">
           <label>Ruangan / Area Spesifik</label>
           <input type="text" id="ruangan" list="listRuangan" placeholder="Contoh: MBR / Living Room" required />
-          <datalist id="listRuangan">
-            <option value="MBR (Master Bedroom)">
-            <option value="Bedroom 2">
-            <option value="Living Room">
-            <option value="Kitchen / Pantry">
-            <option value="Bathroom / Toilet">
-            <option value="Balkon / Outdoor">
-            <option value="Corridor / Lobby">
-            <option value="Ruang Panel / Shaft">
-          </datalist>
         </div>
         <div class="field">
           <label>Status Awal</label>
@@ -199,6 +205,18 @@
         <div class="field">
           <label>Problem / Keluhan</label>
           <input type="text" id="problem" placeholder="Contoh: Leaking AC / Thermostat Error" required />
+        </div>
+        <div class="field">
+          <label>Foto Before (Opsional, Thumbnail)</label>
+          <input type="file" id="beforeFile" accept="image/*" onchange="previewThumb('beforeFile', 'beforePreview', 'beforeData')" />
+          <img id="beforePreview" class="thumb-preview" alt="Preview Before" />
+          <input type="hidden" id="beforeData" />
+        </div>
+        <div class="field">
+          <label>Foto After (Opsional, Thumbnail)</label>
+          <input type="file" id="afterFile" accept="image/*" onchange="previewThumb('afterFile', 'afterPreview', 'afterData')" />
+          <img id="afterPreview" class="thumb-preview" alt="Preview After" />
+          <input type="hidden" id="afterData" />
         </div>
         <div class="field full">
           <label>Update / Keterangan Tindak Lanjut</label>
@@ -282,6 +300,20 @@
         <option value="Hedro">Hedro</option>
       </select>
     </div>
+    <div class="grid-form" style="margin-bottom:12px;">
+      <div class="field">
+        <label>Foto Before Baru (Opsional)</label>
+        <input type="file" id="editBeforeFile" accept="image/*" onchange="previewThumb('editBeforeFile', 'editBeforePreview', 'editBeforeData')" />
+        <img id="editBeforePreview" class="thumb-preview" alt="Edit Before" />
+        <input type="hidden" id="editBeforeData" />
+      </div>
+      <div class="field">
+        <label>Foto After Baru (Opsional)</label>
+        <input type="file" id="editAfterFile" accept="image/*" onchange="previewThumb('editAfterFile', 'editAfterPreview', 'editAfterData')" />
+        <img id="editAfterPreview" class="thumb-preview" alt="Edit After" />
+        <input type="hidden" id="editAfterData" />
+      </div>
+    </div>
     <div class="field" style="margin-bottom:16px;">
       <label>Catatan Update Baru</label>
       <textarea id="editUpdate" rows="3"></textarea>
@@ -299,7 +331,8 @@
       <h3 style="font-family:'Orbitron',sans-serif; color:var(--cyan);" id="trackTitle">Tracking Unit</h3>
       <span class="id-tag" id="trackIdLabel"></span>
     </div>
-    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;" id="trackProblemLabel"></p>
+    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;" id="trackProblemLabel"></p>
+    <div class="thumbs-row" id="trackThumbs" style="margin-bottom:12px;"></div>
     <div class="timeline" id="timelineContainer"></div>
     <div style="display:flex; justify-content:flex-end; margin-top:16px;">
       <button class="btn-primary" onclick="closeModal('trackModal')">Tutup</button>
@@ -308,7 +341,7 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbw9HiIj_Ji_bzi5jvZ4QGSmA2rwUBv_SQ9wwaSa4W11TaT_jO1zhA7zr4vwXIuS6SD1/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbyIHY0W0h1sjARk_dbfqZ-Bmi7xsAxwTeX7eq7Kx6RCtUR35WEw86jAmqI25hTY4YN_/exec";
   let allNotes = [];
   let session = { pin: '', role: 'viewer', name: '' };
 
@@ -316,13 +349,53 @@
     document.getElementById('statusMsg').innerText = text || '';
   }
 
+  function fileToThumbnail(file, maxWidth = 420, quality = 0.55) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function previewThumb(inputId, imgId, hiddenId) {
+    const file = document.getElementById(inputId).files[0];
+    if (!file) return;
+    const thumb = await fileToThumbnail(file);
+    document.getElementById(hiddenId).value = thumb;
+    const img = document.getElementById(imgId);
+    img.src = thumb;
+    img.style.display = 'block';
+  }
+
+  function resetThumbInputs(pairs) {
+    pairs.forEach(([fileId, imgId, hiddenId]) => {
+      document.getElementById(fileId).value = '';
+      document.getElementById(hiddenId).value = '';
+      const img = document.getElementById(imgId);
+      img.src = '';
+      img.style.display = 'none';
+    });
+  }
+
   function applyRoleUI() {
     const canCreateOrEdit = session.role === 'admin' || session.role === 'editor';
     document.getElementById('roleBadge').innerText = `${session.name} (${session.role.toUpperCase()})`;
     document.getElementById('btnNewNote').classList.toggle('hidden', !canCreateOrEdit);
-    if (!canCreateOrEdit) {
-      document.getElementById('formCard').classList.remove('active');
-    }
+    if (!canCreateOrEdit) document.getElementById('formCard').classList.remove('active');
   }
 
   async function doLogin() {
@@ -384,11 +457,8 @@
       body: JSON.stringify({ ...payload, pin: session.pin })
     });
     const text = await res.text();
-    try {
-      return JSON.parse(text);
-    } catch (_) {
-      return { status: 'error', message: 'Respon bukan JSON: ' + text.slice(0, 120) };
-    }
+    try { return JSON.parse(text); }
+    catch (_) { return { status: 'error', message: 'Respon bukan JSON: ' + text.slice(0, 120) }; }
   }
 
   async function fetchNotes() {
@@ -439,6 +509,16 @@
     return '<div class="stepper"><div class="step-bar active-red"></div><div class="step-bar"></div><div class="step-bar"></div></div>';
   }
 
+  function buildThumbsHTML(beforeSrc, afterSrc) {
+    if (!beforeSrc && !afterSrc) return '';
+    return `
+      <div class="thumbs-row">
+        ${beforeSrc ? `<div class="thumb-box"><small>Before</small><img src="${beforeSrc}" alt="Before" onclick="window.open(this.src)"></div>` : ''}
+        ${afterSrc ? `<div class="thumb-box"><small>After</small><img src="${afterSrc}" alt="After" onclick="window.open(this.src)"></div>` : ''}
+      </div>
+    `;
+  }
+
   function renderNotes() {
     const q = document.getElementById('searchInput').value.toLowerCase();
     const kat = document.getElementById('filterKategori').value;
@@ -475,6 +555,7 @@
           <div class="note-body">
             <p><strong>Problem:</strong> ${n.Problem || '-'}</p>
             <div class="note-update"><strong>Update Terakhir:</strong> ${n.Update || '-'}</div>
+            ${buildThumbsHTML(n.Before_Thumb, n.After_Thumb)}
           </div>
         </div>
         <div class="note-foot">
@@ -503,12 +584,18 @@
       status: document.getElementById('status').value,
       pic: document.getElementById('pic').value,
       problem: document.getElementById('problem').value,
-      update: document.getElementById('update').value
+      update: document.getElementById('update').value,
+      beforeThumb: document.getElementById('beforeData').value,
+      afterThumb: document.getElementById('afterData').value
     });
 
     btn.innerText = 'Simpan ke Database'; btn.disabled = false;
     if (out.status === 'success') {
       document.getElementById('noteForm').reset();
+      resetThumbInputs([
+        ['beforeFile', 'beforePreview', 'beforeData'],
+        ['afterFile', 'afterPreview', 'afterData']
+      ]);
       toggleForm();
       setStatusMsg('Catatan tersimpan ke Spreadsheet.');
       fetchNotes();
@@ -527,6 +614,18 @@
     document.getElementById('editStatus').value = item.Status || 'Pending';
     document.getElementById('editPic').value = item.PIC || 'Wahyu';
     document.getElementById('editUpdate').value = item.Update || '';
+    resetThumbInputs([
+      ['editBeforeFile', 'editBeforePreview', 'editBeforeData'],
+      ['editAfterFile', 'editAfterPreview', 'editAfterData']
+    ]);
+    if (item.Before_Thumb) {
+      const b = document.getElementById('editBeforePreview');
+      b.src = item.Before_Thumb; b.style.display = 'block';
+    }
+    if (item.After_Thumb) {
+      const a = document.getElementById('editAfterPreview');
+      a.src = item.After_Thumb; a.style.display = 'block';
+    }
     document.getElementById('editModal').classList.add('active');
   }
 
@@ -536,6 +635,7 @@
     document.getElementById('trackTitle').innerText = `${item.Unit} — ${item.Ruangan || '-'}`;
     document.getElementById('trackIdLabel').innerText = `#${item.ID}`;
     document.getElementById('trackProblemLabel').innerText = `Problem: ${item.Problem}`;
+    document.getElementById('trackThumbs').innerHTML = buildThumbsHTML(item.Before_Thumb, item.After_Thumb);
 
     const rawHistory = item.History ? String(item.History) : `[${item.Tanggal}] DIBUAT (${item.Status}) oleh ${item.PIC} — ${item.Update || '-'}`;
     const lines = rawHistory.split('\n').filter(l => l.trim() !== '');
@@ -561,7 +661,9 @@
       ruangan: document.getElementById('editRuangan').value,
       status: document.getElementById('editStatus').value,
       pic: document.getElementById('editPic').value,
-      update: document.getElementById('editUpdate').value
+      update: document.getElementById('editUpdate').value,
+      beforeThumb: document.getElementById('editBeforeData').value,
+      afterThumb: document.getElementById('editAfterData').value
     });
     btn.innerText = 'Simpan Perubahan'; btn.disabled = false;
     closeModal('editModal');
