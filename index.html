@@ -13,7 +13,6 @@
       --emerald: #10b981;
       --amber: #f59e0b;
       --rose: #f43f5e;
-      --purple: #a855f7;
       --text: #e2e8f0;
       --muted: #94a3b8;
     }
@@ -33,6 +32,11 @@
     }
     .brand h1 { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; color: var(--cyan); }
     .brand p { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .role-pill {
+      display: inline-block; margin-top: 6px; font-size: 0.72rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 99px; background: rgba(56, 189, 248, 0.16); color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
     .actions-top { display: flex; gap: 10px; flex-wrap: wrap; }
     button {
       cursor: pointer; border: none; border-radius: 10px; font-weight: 600;
@@ -87,7 +91,7 @@
     .card-btns { display: flex; gap: 5px; }
     .btn-sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 7px; background: rgba(255,255,255,0.07); color: var(--text); }
     .btn-track { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
-    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); display: none; place-items: center; padding: 16px; z-index: 50; }
+    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none; place-items: center; padding: 16px; z-index: 50; }
     .modal.active { display: grid; }
     .modal-box { background: #0f172a; border: 1px solid var(--cyan); border-radius: 16px; padding: 22px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; }
     .timeline { position: relative; padding-left: 20px; margin: 14px 0; border-left: 2px solid rgba(56, 189, 248, 0.4); }
@@ -97,18 +101,37 @@
     footer { text-align: center; margin-top: 36px; font-size: 0.82rem; color: var(--muted); }
     footer strong { color: var(--cyan); }
     .loader { text-align: center; padding: 24px; color: var(--cyan); font-family: 'Orbitron', sans-serif; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-<div class="container">
+
+<div class="modal active" id="loginModal">
+  <div class="modal-box">
+    <h3 style="font-family:'Orbitron',sans-serif; color:var(--cyan); margin-bottom:8px;">LOGIN ACCESS</h3>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Masukkan PIN sesuai peran (Admin, Editor, atau Viewer).</p>
+    <div class="field" style="margin-bottom:14px;">
+      <label>PIN Akses</label>
+      <input type="password" id="pinInput" placeholder="Contoh: 0000 / 1111 / 2222" onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+    <div id="loginError" class="status-msg"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn-primary" id="btnLogin" onclick="doLogin()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<div class="container hidden" id="appContainer">
   <header>
     <div class="brand">
       <h1>VASA SUITE // DEFECT & TRACKING</h1>
       <p>Engineering Command Notes & Unit Progress Timeline</p>
+      <span class="role-pill" id="roleBadge">Role: -</span>
     </div>
     <div class="actions-top">
       <button class="btn-wa" onclick="copyWhatsAppReport()">Copy Format WA</button>
-      <button class="btn-primary" onclick="toggleForm()">+ Catatan Baru</button>
+      <button class="btn-primary" id="btnNewNote" onclick="toggleForm()">+ Catatan Baru</button>
+      <button class="btn-sm" onclick="logout()">Ganti PIN</button>
     </div>
   </header>
 
@@ -285,14 +308,59 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbylGaeFDYjl-fD1XTNwu6VXIfrnnOw3UqYtgqveZxeZGAV4MCWsKm73OPdv0EHmp0qe/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbw9HiIj_Ji_bzi5jvZ4QGSmA2rwUBv_SQ9wwaSa4W11TaT_jO1zhA7zr4vwXIuS6SD1/exec";
   let allNotes = [];
+  let session = { pin: '', role: 'viewer', name: '' };
 
   function setStatusMsg(text) {
     document.getElementById('statusMsg').innerText = text || '';
   }
 
+  function applyRoleUI() {
+    const canCreateOrEdit = session.role === 'admin' || session.role === 'editor';
+    document.getElementById('roleBadge').innerText = `${session.name} (${session.role.toUpperCase()})`;
+    document.getElementById('btnNewNote').classList.toggle('hidden', !canCreateOrEdit);
+    if (!canCreateOrEdit) {
+      document.getElementById('formCard').classList.remove('active');
+    }
+  }
+
+  async function doLogin() {
+    const pin = document.getElementById('pinInput').value.trim();
+    const errEl = document.getElementById('loginError');
+    const btn = document.getElementById('btnLogin');
+    if (!pin) { errEl.innerText = 'Masukkan PIN terlebih dahulu.'; return; }
+    btn.disabled = true; btn.innerText = 'Memeriksa...'; errEl.innerText = '';
+    try {
+      const res = await fetch(`${API_URL}?action=login&pin=${encodeURIComponent(pin)}&_t=${Date.now()}`);
+      const json = await res.json();
+      if (json.status === 'success') {
+        session = { pin: pin, role: json.role, name: json.name };
+        sessionStorage.setItem('vasa_session', JSON.stringify(session));
+        document.getElementById('loginModal').classList.remove('active');
+        document.getElementById('appContainer').classList.remove('hidden');
+        applyRoleUI();
+        fetchNotes();
+      } else {
+        errEl.innerText = json.message || 'PIN salah.';
+      }
+    } catch (_) {
+      errEl.innerText = 'Gagal terhubung ke API Apps Script.';
+    } finally {
+      btn.disabled = false; btn.innerText = 'Masuk';
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('vasa_session');
+    session = { pin: '', role: 'viewer', name: '' };
+    document.getElementById('pinInput').value = '';
+    document.getElementById('appContainer').classList.add('hidden');
+    document.getElementById('loginModal').classList.add('active');
+  }
+
   function toggleForm() {
+    if (session.role !== 'admin' && session.role !== 'editor') return;
     document.getElementById('formCard').classList.toggle('active');
   }
 
@@ -313,7 +381,7 @@
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ ...payload, pin: session.pin })
     });
     const text = await res.text();
     try {
@@ -328,17 +396,20 @@
     loader.style.display = 'block';
     setStatusMsg('');
     try {
-      const res = await fetch(API_URL + '?action=read&_t=' + Date.now());
+      const res = await fetch(`${API_URL}?action=read&pin=${encodeURIComponent(session.pin)}&_t=${Date.now()}`);
       const json = await res.json();
       if (json.status === 'success' && Array.isArray(json.data)) {
+        session.role = json.role || session.role;
+        session.name = json.name || session.name;
+        applyRoleUI();
         allNotes = json.data;
         updateStats();
         renderNotes();
       } else {
         setStatusMsg('Gagal baca data: ' + (json.message || 'Respon tidak valid'));
       }
-    } catch (e) {
-      setStatusMsg('Koneksi API gagal. Pastikan URL /exec sudah benar.');
+    } catch (_) {
+      setStatusMsg('Koneksi API gagal.');
     } finally {
       loader.style.display = 'none';
     }
@@ -375,6 +446,9 @@
     const pic = document.getElementById('filterPic').value;
     const grid = document.getElementById('notesGrid');
 
+    const canEdit = session.role === 'admin' || session.role === 'editor';
+    const canDelete = session.role === 'admin';
+
     const filtered = allNotes.filter(n => {
       const matchText = `${n.ID || ''} ${n.Unit || ''} ${n.Ruangan || ''} ${n.Problem || ''} ${n.Update || ''} ${n.PIC || ''} ${n.Kategori || ''}`.toLowerCase().includes(q);
       const matchKat = kat === 'ALL' || n.Kategori === kat;
@@ -407,8 +481,8 @@
           <span>${n.PIC || '-'} • ${n.Tanggal || '-'}</span>
           <div class="card-btns">
             <button class="btn-sm btn-track" onclick="openTrack('${n.ID}')">Track</button>
-            <button class="btn-sm" onclick="openEdit('${n.ID}')">Edit</button>
-            <button class="btn-sm" onclick="deleteNote('${n.ID}')">Hapus</button>
+            ${canEdit ? `<button class="btn-sm" onclick="openEdit('${n.ID}')">Edit</button>` : ''}
+            ${canDelete ? `<button class="btn-sm" onclick="deleteNote('${n.ID}')">Hapus</button>` : ''}
           </div>
         </div>
       </div>
@@ -421,7 +495,7 @@
     btn.innerText = 'Menyimpan...'; btn.disabled = true;
     setStatusMsg('');
 
-    const payload = {
+    const out = await postToApi({
       action: 'create',
       kategori: document.getElementById('kategori').value,
       unit: document.getElementById('unit').value,
@@ -430,22 +504,21 @@
       pic: document.getElementById('pic').value,
       problem: document.getElementById('problem').value,
       update: document.getElementById('update').value
-    };
+    });
 
-    const out = await postToApi(payload);
     btn.innerText = 'Simpan ke Database'; btn.disabled = false;
-
     if (out.status === 'success') {
       document.getElementById('noteForm').reset();
       toggleForm();
       setStatusMsg('Catatan tersimpan ke Spreadsheet.');
       fetchNotes();
     } else {
-      setStatusMsg('Gagal simpan: ' + (out.message || 'Cek deployment Apps Script'));
+      setStatusMsg('Gagal simpan: ' + (out.message || 'Error'));
     }
   }
 
   function openEdit(id) {
+    if (session.role !== 'admin' && session.role !== 'editor') return;
     const item = allNotes.find(n => String(n.ID) === String(id));
     if (!item) return;
     document.getElementById('editId').value = item.ID;
@@ -501,6 +574,7 @@
   }
 
   async function deleteNote(id) {
+    if (session.role !== 'admin') return;
     if (!confirm('Hapus catatan ini dari database?')) return;
     const out = await postToApi({ action: 'delete', id: id });
     if (out.status === 'success') {
@@ -524,7 +598,20 @@
     navigator.clipboard.writeText(text.trim()).then(() => setStatusMsg('Format laporan WA berhasil disalin.'));
   }
 
-  fetchNotes();
+  (function restoreSession() {
+    const saved = sessionStorage.getItem('vasa_session');
+    if (saved) {
+      try {
+        session = JSON.parse(saved);
+        if (session.pin) {
+          document.getElementById('loginModal').classList.remove('active');
+          document.getElementById('appContainer').classList.remove('hidden');
+          applyRoleUI();
+          fetchNotes();
+        }
+      } catch (_) {}
+    }
+  })();
 </script>
 </body>
 </html>
