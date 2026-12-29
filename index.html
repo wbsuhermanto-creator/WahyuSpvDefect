@@ -7,8 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070b14;
-      --card: rgba(15, 23, 42, 0.82);
+      --card: rgba(15, 23, 42, 0.85);
       --border: rgba(56, 189, 248, 0.25);
       --cyan: #38bdf8;
       --emerald: #10b981;
@@ -18,7 +17,6 @@
       --text: #e2e8f0;
       --muted: #94a3b8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -27,185 +25,81 @@
       min-height: 100vh;
       padding: 20px 16px 40px;
     }
-
-    .container { max-width: 1040px; margin: 0 auto; }
-
+    .container { max-width: 1060px; margin: 0 auto; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 12px; padding: 18px 22px; margin-bottom: 20px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; backdrop-filter: blur(12px);
-      box-shadow: 0 0 25px rgba(56, 189, 248, 0.12);
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
     }
-
-    .brand h1 {
-      font-family: 'Orbitron', sans-serif; font-size: 1.25rem; letter-spacing: 1px;
-      color: var(--cyan); text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
-    }
+    .brand h1 { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; color: var(--cyan); }
     .brand p { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
-
     .actions-top { display: flex; gap: 10px; flex-wrap: wrap; }
-
     button {
       cursor: pointer; border: none; border-radius: 10px; font-weight: 600;
       font-family: inherit; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px;
     }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101d;
-      padding: 10px 16px; box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
-    }
-    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.1); }
-
-    .btn-wa {
-      background: rgba(16, 185, 129, 0.15); color: var(--emerald);
-      border: 1px solid rgba(16, 185, 129, 0.4); padding: 10px 16px;
-    }
-    .btn-wa:hover { background: rgba(16, 185, 129, 0.25); }
-
-    /* Stats Bar */
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px; margin-bottom: 20px;
-    }
-    .stat-box {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: 0.2s;
-    }
-    .stat-box:hover { border-color: var(--cyan); transform: translateY(-2px); }
-    .stat-box span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101d; padding: 10px 16px; }
+    .btn-wa { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.4); padding: 10px 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; cursor: pointer; }
+    .stat-box span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
     .stat-box strong { display: block; font-family: 'Orbitron', sans-serif; font-size: 1.5rem; margin-top: 4px; color: var(--cyan); }
-
-    /* Form Panel */
-    .form-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; margin-bottom: 22px; display: none;
-    }
-    .form-card.active { display: block; animation: fadeIn 0.25s ease; }
-
-    .grid-form {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
-    }
+    .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 22px; display: none; }
+    .form-card.active { display: block; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field.full { grid-column: 1 / -1; }
     label { font-size: 0.8rem; color: var(--cyan); font-weight: 600; }
-
     input, select, textarea {
       background: rgba(7, 11, 20, 0.92); border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 10px; padding: 10px 12px; color: var(--text); font-family: inherit; font-size: 0.88rem;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none; border-color: var(--cyan); box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
-    }
-
-    /* Search & Multi-Filter Bar */
     .search-panel {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 18px;
-      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      margin-bottom: 18px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px;
     }
-    @media (max-width: 768px) {
-      .search-panel { grid-template-columns: 1fr 1fr; }
-      .search-panel input { grid-column: 1 / -1; }
-    }
-
-    .result-info {
-      font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-
-    /* Cards List */
-    .notes-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px;
-    }
-    .note-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-    .note-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
-
-    .card-top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    @media (max-width: 768px) { .search-panel { grid-template-columns: 1fr 1fr; } .search-panel input { grid-column: 1 / -1; } }
+    .result-info { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 14px; }
+    .note-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .id-tag { font-family: 'Orbitron', sans-serif; font-size: 0.72rem; color: var(--muted); }
-    .cat-tag { font-size: 0.7rem; color: var(--cyan); background: rgba(56, 189, 248, 0.12); padding: 3px 8px; border-radius: 6px; }
-
-    .note-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .cat-tag { font-size: 0.7rem; color: var(--cyan); background: rgba(56, 189, 248, 0.12); padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+    .note-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .unit-title { font-family: 'Orbitron', sans-serif; font-size: 1.08rem; color: #fff; }
-
-    .badge {
-      font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap;
+    .room-pill {
+      display: inline-block; font-size: 0.76rem; font-weight: 600; color: #fde68a;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 9px; border-radius: 6px; margin-bottom: 8px;
     }
+    .badge { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
     .st-pending { background: rgba(244, 63, 94, 0.18); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.4); }
     .st-process { background: rgba(245, 158, 11, 0.18); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4); }
     .st-done { background: rgba(16, 185, 129, 0.18); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.4); }
-
-    /* Visual Progress Stepper */
-    .stepper {
-      display: flex; align-items: center; gap: 4px; margin: 10px 0 12px;
-    }
-    .step-bar {
-      height: 5px; flex: 1; border-radius: 4px; background: rgba(148, 163, 184, 0.2);
-    }
-    .step-bar.active-red { background: var(--rose); box-shadow: 0 0 8px rgba(244,63,94,0.5); }
-    .step-bar.active-amber { background: var(--amber); box-shadow: 0 0 8px rgba(245,158,11,0.5); }
-    .step-bar.active-green { background: var(--emerald); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
-
+    .stepper { display: flex; align-items: center; gap: 4px; margin: 8px 0 12px; }
+    .step-bar { height: 5px; flex: 1; border-radius: 4px; background: rgba(148, 163, 184, 0.2); }
+    .step-bar.active-red { background: var(--rose); }
+    .step-bar.active-amber { background: var(--amber); }
+    .step-bar.active-green { background: var(--emerald); }
     .note-body p { font-size: 0.88rem; line-height: 1.45; margin-bottom: 8px; }
-    .note-update {
-      background: rgba(15, 23, 42, 0.95); border-left: 3px solid var(--cyan);
-      padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; color: #cbd5e1;
-    }
-
-    .note-foot {
-      margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.15);
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted);
-    }
+    .note-update { background: rgba(15, 23, 42, 0.95); border-left: 3px solid var(--cyan); padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; color: #cbd5e1; }
+    .note-foot { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.15); display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted); }
     .card-btns { display: flex; gap: 5px; }
     .btn-sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 7px; background: rgba(255,255,255,0.07); color: var(--text); }
-    .btn-sm:hover { background: rgba(56, 189, 248, 0.25); color: var(--cyan); }
     .btn-track { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
-    .btn-track:hover { background: rgba(168, 85, 247, 0.3); color: #fff; }
-    .btn-del:hover { background: rgba(244, 63, 94, 0.25); color: var(--rose); }
-
-    /* Modal */
-    .modal {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(6px);
-      display: none; place-items: center; padding: 16px; z-index: 50;
-    }
+    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); display: none; place-items: center; padding: 16px; z-index: 50; }
     .modal.active { display: grid; }
-    .modal-box {
-      background: #0f172a; border: 1px solid var(--cyan); border-radius: 16px;
-      padding: 22px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto;
-    }
-
-    /* Timeline Tracking UI */
-    .timeline {
-      position: relative; padding-left: 20px; margin: 14px 0;
-      border-left: 2px solid rgba(56, 189, 248, 0.4);
-    }
-    .tl-item {
-      position: relative; margin-bottom: 14px; padding: 10px 12px;
-      background: rgba(7, 11, 20, 0.85); border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 10px; font-size: 0.83rem; line-height: 1.45;
-    }
-    .tl-item::before {
-      content: ''; position: absolute; left: -26px; top: 14px;
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
-    }
+    .modal-box { background: #0f172a; border: 1px solid var(--cyan); border-radius: 16px; padding: 22px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; }
+    .timeline { position: relative; padding-left: 20px; margin: 14px 0; border-left: 2px solid rgba(56, 189, 248, 0.4); }
+    .tl-item { position: relative; margin-bottom: 12px; padding: 10px 12px; background: rgba(7, 11, 20, 0.85); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 10px; font-size: 0.83rem; }
     .tl-time { font-family: 'Orbitron', sans-serif; font-size: 0.72rem; color: var(--cyan); margin-bottom: 3px; }
-
-    footer {
-      text-align: center; margin-top: 36px; font-size: 0.82rem; color: var(--muted); letter-spacing: 0.5px;
-    }
+    .status-msg { font-size: 0.82rem; color: var(--amber); margin-bottom: 10px; min-height: 18px; }
+    footer { text-align: center; margin-top: 36px; font-size: 0.82rem; color: var(--muted); }
     footer strong { color: var(--cyan); }
-
-    .loader { text-align: center; padding: 30px; color: var(--cyan); font-family: 'Orbitron', sans-serif; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .loader { text-align: center; padding: 24px; color: var(--cyan); font-family: 'Orbitron', sans-serif; }
   </style>
 </head>
 <body>
-
 <div class="container">
   <header>
     <div class="brand">
@@ -213,12 +107,11 @@
       <p>Engineering Command Notes & Unit Progress Timeline</p>
     </div>
     <div class="actions-top">
-      <button class="btn-wa" onclick="copyWhatsAppReport()">📋 Copy Format WA</button>
+      <button class="btn-wa" onclick="copyWhatsAppReport()">Copy Format WA</button>
       <button class="btn-primary" onclick="toggleForm()">+ Catatan Baru</button>
     </div>
   </header>
 
-  <!-- Statistik Ringkas (Klik untuk Filter Cepat) -->
   <div class="stats">
     <div class="stat-box" onclick="quickFilter('ALL')"><span>Total Catatan</span><strong id="statTotal">0</strong></div>
     <div class="stat-box" onclick="quickFilter('Pending')"><span>Pending / Waiting</span><strong id="statPending" style="color:var(--rose)">0</strong></div>
@@ -226,7 +119,8 @@
     <div class="stat-box" onclick="quickFilter('Done')"><span>Done</span><strong id="statDone" style="color:var(--emerald)">0</strong></div>
   </div>
 
-  <!-- Form Tambah Catatan -->
+  <div id="statusMsg" class="status-msg"></div>
+
   <div class="form-card" id="formCard">
     <form id="noteForm" onsubmit="submitNote(event)">
       <div class="grid-form">
@@ -234,15 +128,29 @@
           <label>Kategori</label>
           <select id="kategori">
             <option value="DEFECT AC">DEFECT AC</option>
-            <option value="PLUMBING / WH">PLUMBING / WATER HEATER</option>
+            <option value="PLUMBING / WH">PLUMBING / WH</option>
             <option value="ELECTRICAL">ELECTRICAL</option>
             <option value="CIVIL / CEILING">CIVIL / CEILING</option>
             <option value="GENERAL NOTE">GENERAL NOTE</option>
           </select>
         </div>
         <div class="field">
-          <label>Nomor Unit / Lokasi</label>
+          <label>Nomor Unit / Lantai</label>
           <input type="text" id="unit" placeholder="Contoh: Unit 2708" required />
+        </div>
+        <div class="field">
+          <label>Ruangan / Area Spesifik</label>
+          <input type="text" id="ruangan" list="listRuangan" placeholder="Contoh: MBR / Living Room" required />
+          <datalist id="listRuangan">
+            <option value="MBR (Master Bedroom)">
+            <option value="Bedroom 2">
+            <option value="Living Room">
+            <option value="Kitchen / Pantry">
+            <option value="Bathroom / Toilet">
+            <option value="Balkon / Outdoor">
+            <option value="Corridor / Lobby">
+            <option value="Ruang Panel / Shaft">
+          </datalist>
         </div>
         <div class="field">
           <label>Status Awal</label>
@@ -265,13 +173,13 @@
             <option value="Hedro">Hedro</option>
           </select>
         </div>
-        <div class="field full">
+        <div class="field">
           <label>Problem / Keluhan</label>
-          <input type="text" id="problem" placeholder="Contoh: Leaking AC di MBR / Thermostat Problem" required />
+          <input type="text" id="problem" placeholder="Contoh: Leaking AC / Thermostat Error" required />
         </div>
         <div class="field full">
           <label>Update / Keterangan Tindak Lanjut</label>
-          <textarea id="update" rows="2" placeholder="Contoh: Sudah cek elevasi drain, menunggu material..."></textarea>
+          <textarea id="update" rows="2" placeholder="Catatan tindak lanjut lapangan..."></textarea>
         </div>
       </div>
       <div style="margin-top:14px; display:flex; gap:10px; justify-content:flex-end;">
@@ -281,9 +189,8 @@
     </form>
   </div>
 
-  <!-- Panel Pencarian & Multi-Filter -->
   <div class="search-panel">
-    <input type="text" id="searchInput" placeholder="🔍 Cari ID (DEF-...), Unit (2708), Problem, atau Keterangan..." oninput="renderNotes()" />
+    <input type="text" id="searchInput" placeholder="Cari Unit (2708), Ruangan (MBR), Problem, atau ID..." oninput="renderNotes()" />
     <select id="filterKategori" onchange="renderNotes()">
       <option value="ALL">Semua Kategori</option>
       <option value="DEFECT AC">DEFECT AC</option>
@@ -309,27 +216,28 @@
       <option value="Chozin">Chozin</option>
       <option value="Hedro">Hedro</option>
     </select>
-    <button class="btn-sm" onclick="resetFilters()" title="Reset Pencarian">Reset</button>
+    <button class="btn-sm" onclick="resetFilters()">Reset</button>
   </div>
 
   <div class="result-info">
-    <span id="resultCount">Menampilkan 0 data</span>
-    <button class="btn-sm" onclick="fetchNotes()">↻ Sinkronisasi</button>
+    <span id="resultCount">Menampilkan 0 dari 0 catatan</span>
+    <button class="btn-sm" onclick="fetchNotes()">Sinkronisasi</button>
   </div>
 
-  <div id="loader" class="loader">MEMUAT DATA & TRACKING...</div>
+  <div id="loader" class="loader">MEMUAT DATA...</div>
   <div class="notes-grid" id="notesGrid"></div>
 
-  <footer>
-    Made by : <strong>WBS_Brains</strong>
-  </footer>
+  <footer>Made by : <strong>WBS_Brains</strong></footer>
 </div>
 
-<!-- Modal Update Progress -->
 <div class="modal" id="editModal">
   <div class="modal-box">
     <h3 style="font-family:'Orbitron',sans-serif; color:var(--cyan); margin-bottom:14px;" id="modalTitle">Update Progress</h3>
     <input type="hidden" id="editId" />
+    <div class="field" style="margin-bottom:12px;">
+      <label>Ruangan / Area Spesifik</label>
+      <input type="text" id="editRuangan" list="listRuangan" />
+    </div>
     <div class="field" style="margin-bottom:12px;">
       <label>Status Terbaru</label>
       <select id="editStatus">
@@ -352,8 +260,8 @@
       </select>
     </div>
     <div class="field" style="margin-bottom:16px;">
-      <label>Catatan Update Baru (Otomatis Masuk Riwayat Tracking)</label>
-      <textarea id="editUpdate" rows="3" placeholder="Tulis progres pengerjaan terbaru..."></textarea>
+      <label>Catatan Update Baru</label>
+      <textarea id="editUpdate" rows="3"></textarea>
     </div>
     <div style="display:flex; justify-content:flex-end; gap:10px;">
       <button class="btn-sm" onclick="closeModal('editModal')">Batal</button>
@@ -362,7 +270,6 @@
   </div>
 </div>
 
-<!-- Modal Riwayat Tracking -->
 <div class="modal" id="trackModal">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -378,10 +285,12 @@
 </div>
 
 <script>
-  // MASUKKAN URL WEB APP APPS SCRIPT ANDA DI BAWAH INI:
-  const API_URL = "https://script.google.com/macros/s/AKfycbxW9QF88lTUs5oiv4Q5xHe-OaAV6xNB6rechd1Owblo5M4pqXrW9hLbd11Vv1PDBOtt/exec";
-
+  const API_URL = "https://script.google.com/macros/s/AKfycbylGaeFDYjl-fD1XTNwu6VXIfrnnOw3UqYtgqveZxeZGAV4MCWsKm73OPdv0EHmp0qe/exec";
   let allNotes = [];
+
+  function setStatusMsg(text) {
+    document.getElementById('statusMsg').innerText = text || '';
+  }
 
   function toggleForm() {
     document.getElementById('formCard').classList.toggle('active');
@@ -400,45 +309,63 @@
     renderNotes();
   }
 
+  async function postToApi(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (_) {
+      return { status: 'error', message: 'Respon bukan JSON: ' + text.slice(0, 120) };
+    }
+  }
+
   async function fetchNotes() {
     const loader = document.getElementById('loader');
     loader.style.display = 'block';
+    setStatusMsg('');
     try {
-      const res = await fetch(API_URL + '?action=read');
+      const res = await fetch(API_URL + '?action=read&_t=' + Date.now());
       const json = await res.json();
-      if (json.status === 'success') {
+      if (json.status === 'success' && Array.isArray(json.data)) {
         allNotes = json.data;
         updateStats();
         renderNotes();
+      } else {
+        setStatusMsg('Gagal baca data: ' + (json.message || 'Respon tidak valid'));
       }
     } catch (e) {
-      alert('Gagal memuat data. Pastikan URL Apps Script sudah benar.');
+      setStatusMsg('Koneksi API gagal. Pastikan URL /exec sudah benar.');
     } finally {
       loader.style.display = 'none';
     }
   }
 
   function updateStats() {
-    document.getElementById('statTotal').innerText = allNotes.length;
-    document.getElementById('statPending').innerText = allNotes.filter(n => /pending|waiting/i.test(n.Status)).length;
-    document.getElementById('statProcess').innerText = allNotes.filter(n => /process/i.test(n.Status)).length;
-    document.getElementById('statDone').innerText = allNotes.filter(n => /done/i.test(n.Status)).length;
+    const list = Array.isArray(allNotes) ? allNotes : [];
+    document.getElementById('statTotal').innerText = String(list.length);
+    document.getElementById('statPending').innerText = String(list.filter(n => /pending|waiting/i.test(n.Status || '')).length);
+    document.getElementById('statProcess').innerText = String(list.filter(n => /process/i.test(n.Status || '')).length);
+    document.getElementById('statDone').innerText = String(list.filter(n => /done/i.test(n.Status || '')).length);
   }
 
   function getBadgeClass(status) {
-    if (/done/i.test(status)) return 'st-done';
-    if (/process/i.test(status)) return 'st-process';
+    if (/done/i.test(status || '')) return 'st-done';
+    if (/process/i.test(status || '')) return 'st-process';
     return 'st-pending';
   }
 
   function getStepperHTML(status) {
-    if (/done/i.test(status)) {
-      return `<div class="stepper"><div class="step-bar active-green"></div><div class="step-bar active-green"></div><div class="step-bar active-green"></div></div>`;
+    if (/done/i.test(status || '')) {
+      return '<div class="stepper"><div class="step-bar active-green"></div><div class="step-bar active-green"></div><div class="step-bar active-green"></div></div>';
     }
-    if (/process/i.test(status)) {
-      return `<div class="stepper"><div class="step-bar active-amber"></div><div class="step-bar active-amber"></div><div class="step-bar"></div></div>`;
+    if (/process/i.test(status || '')) {
+      return '<div class="stepper"><div class="step-bar active-amber"></div><div class="step-bar active-amber"></div><div class="step-bar"></div></div>';
     }
-    return `<div class="stepper"><div class="step-bar active-red"></div><div class="step-bar"></div><div class="step-bar"></div></div>`;
+    return '<div class="stepper"><div class="step-bar active-red"></div><div class="step-bar"></div><div class="step-bar"></div></div>';
   }
 
   function renderNotes() {
@@ -449,7 +376,7 @@
     const grid = document.getElementById('notesGrid');
 
     const filtered = allNotes.filter(n => {
-      const matchText = `${n.ID} ${n.Unit} ${n.Problem} ${n.Update} ${n.PIC} ${n.Kategori}`.toLowerCase().includes(q);
+      const matchText = `${n.ID || ''} ${n.Unit || ''} ${n.Ruangan || ''} ${n.Problem || ''} ${n.Update || ''} ${n.PIC || ''} ${n.Kategori || ''}`.toLowerCase().includes(q);
       const matchKat = kat === 'ALL' || n.Kategori === kat;
       const matchStatus = st === 'ALL' || n.Status === st;
       const matchPic = pic === 'ALL' || n.PIC === pic;
@@ -462,25 +389,26 @@
       <div class="note-card">
         <div>
           <div class="card-top-meta">
-            <span class="cat-tag">${n.Kategori}</span>
-            <span class="id-tag">#${n.ID}</span>
+            <span class="cat-tag">${n.Kategori || 'DEFECT AC'}</span>
+            <span class="id-tag">#${n.ID || '-'}</span>
           </div>
           <div class="note-head">
-            <div class="unit-title">${n.Unit}</div>
-            <span class="badge ${getBadgeClass(n.Status)}">${n.Status}</span>
+            <div class="unit-title">${n.Unit || '-'}</div>
+            <span class="badge ${getBadgeClass(n.Status)}">${n.Status || 'Pending'}</span>
           </div>
+          <div class="room-pill">Ruangan: ${n.Ruangan || '-'}</div>
           ${getStepperHTML(n.Status)}
           <div class="note-body">
-            <p><strong>Problem:</strong> ${n.Problem}</p>
+            <p><strong>Problem:</strong> ${n.Problem || '-'}</p>
             <div class="note-update"><strong>Update Terakhir:</strong> ${n.Update || '-'}</div>
           </div>
         </div>
         <div class="note-foot">
-          <span>👤 ${n.PIC} • ${n.Tanggal}</span>
+          <span>${n.PIC || '-'} • ${n.Tanggal || '-'}</span>
           <div class="card-btns">
-            <button class="btn-sm btn-track" onclick="openTrack('${n.ID}')">📍 Track</button>
+            <button class="btn-sm btn-track" onclick="openTrack('${n.ID}')">Track</button>
             <button class="btn-sm" onclick="openEdit('${n.ID}')">Edit</button>
-            <button class="btn-sm btn-del" onclick="deleteNote('${n.ID}')">✕</button>
+            <button class="btn-sm" onclick="deleteNote('${n.ID}')">Hapus</button>
           </div>
         </div>
       </div>
@@ -491,39 +419,48 @@
     e.preventDefault();
     const btn = document.getElementById('btnSave');
     btn.innerText = 'Menyimpan...'; btn.disabled = true;
+    setStatusMsg('');
 
     const payload = {
       action: 'create',
       kategori: document.getElementById('kategori').value,
       unit: document.getElementById('unit').value,
+      ruangan: document.getElementById('ruangan').value,
       status: document.getElementById('status').value,
       pic: document.getElementById('pic').value,
       problem: document.getElementById('problem').value,
       update: document.getElementById('update').value
     };
 
-    await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-    document.getElementById('noteForm').reset();
-    toggleForm();
+    const out = await postToApi(payload);
     btn.innerText = 'Simpan ke Database'; btn.disabled = false;
-    fetchNotes();
+
+    if (out.status === 'success') {
+      document.getElementById('noteForm').reset();
+      toggleForm();
+      setStatusMsg('Catatan tersimpan ke Spreadsheet.');
+      fetchNotes();
+    } else {
+      setStatusMsg('Gagal simpan: ' + (out.message || 'Cek deployment Apps Script'));
+    }
   }
 
   function openEdit(id) {
-    const item = allNotes.find(n => n.ID === id);
+    const item = allNotes.find(n => String(n.ID) === String(id));
     if (!item) return;
     document.getElementById('editId').value = item.ID;
     document.getElementById('modalTitle').innerText = `Update: ${item.Unit}`;
-    document.getElementById('editStatus').value = item.Status;
-    document.getElementById('editPic').value = item.PIC;
-    document.getElementById('editUpdate').value = item.Update;
+    document.getElementById('editRuangan').value = item.Ruangan || '';
+    document.getElementById('editStatus').value = item.Status || 'Pending';
+    document.getElementById('editPic').value = item.PIC || 'Wahyu';
+    document.getElementById('editUpdate').value = item.Update || '';
     document.getElementById('editModal').classList.add('active');
   }
 
   function openTrack(id) {
-    const item = allNotes.find(n => n.ID === id);
+    const item = allNotes.find(n => String(n.ID) === String(id));
     if (!item) return;
-    document.getElementById('trackTitle').innerText = `Tracking: ${item.Unit}`;
+    document.getElementById('trackTitle').innerText = `${item.Unit} — ${item.Ruangan || '-'}`;
     document.getElementById('trackIdLabel').innerText = `#${item.ID}`;
     document.getElementById('trackProblemLabel').innerText = `Problem: ${item.Problem}`;
 
@@ -531,13 +468,10 @@
     const lines = rawHistory.split('\n').filter(l => l.trim() !== '');
 
     document.getElementById('timelineContainer').innerHTML = lines.map(line => {
-      const match = line.match(/^\[(.*?)\]\s*(.*)$/);
-      if (match) {
-        return `<div class="tl-item"><div class="tl-time">⏱ ${match[1]}</div><div>${match[2]}</div></div>`;
-      }
+      const m = line.match(/^\[(.*?)\]\s*(.*)$/);
+      if (m) return `<div class="tl-item"><div class="tl-time">${m[1]}</div><div>${m[2]}</div></div>`;
       return `<div class="tl-item"><div>${line}</div></div>`;
     }).join('');
-
     document.getElementById('trackModal').classList.add('active');
   }
 
@@ -548,44 +482,46 @@
   async function saveUpdate() {
     const btn = document.getElementById('btnUpdateSave');
     btn.innerText = 'Menyimpan...'; btn.disabled = true;
-
-    const payload = {
+    const out = await postToApi({
       action: 'update',
       id: document.getElementById('editId').value,
+      ruangan: document.getElementById('editRuangan').value,
       status: document.getElementById('editStatus').value,
       pic: document.getElementById('editPic').value,
       update: document.getElementById('editUpdate').value
-    };
-
-    await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-    closeModal('editModal');
+    });
     btn.innerText = 'Simpan Perubahan'; btn.disabled = false;
-    fetchNotes();
+    closeModal('editModal');
+    if (out.status === 'success') {
+      setStatusMsg('Progress & tracking diperbarui.');
+      fetchNotes();
+    } else {
+      setStatusMsg('Gagal update: ' + (out.message || 'Error'));
+    }
   }
 
   async function deleteNote(id) {
     if (!confirm('Hapus catatan ini dari database?')) return;
-    await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'delete', id: id }) });
-    fetchNotes();
+    const out = await postToApi({ action: 'delete', id: id });
+    if (out.status === 'success') {
+      setStatusMsg('Catatan dihapus.');
+      fetchNotes();
+    } else {
+      setStatusMsg('Gagal hapus: ' + (out.message || 'Error'));
+    }
   }
 
   function copyWhatsAppReport() {
     const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     let text = `*DEFECT & ENGINEERING LOG*\n*Update: ${today}*\n\n`;
-
     allNotes.forEach((n, idx) => {
-      text += `*${idx + 1}. ${n.Unit}* (${n.Kategori}) [${n.ID}]\n`;
+      text += `*${idx + 1}. ${n.Unit}* — Ruangan: *${n.Ruangan || '-'}* (${n.Kategori})\n`;
       text += `• Problem: ${n.Problem}\n`;
       text += `• Status: *${n.Status}*\n`;
-      if (n.Update && n.Update !== '-') {
-        text += `• Update: ${n.Update}\n`;
-      }
+      text += `• Update: ${n.Update || '-'}\n`;
       text += `• PIC: ${n.PIC}\n\n`;
     });
-
-    navigator.clipboard.writeText(text.trim()).then(() => {
-      alert('Laporan format WhatsApp berhasil disalin!');
-    });
+    navigator.clipboard.writeText(text.trim()).then(() => setStatusMsg('Format laporan WA berhasil disalin.'));
   }
 
   fetchNotes();
